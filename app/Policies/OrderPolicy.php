@@ -23,4 +23,9 @@ class OrderPolicy
 
         return $order->user_id === $user->id && $target === OrderStatus::Received;
     }
+
+    public function updatePayment(User $user, Order $order): bool
+    {
+        return $user->isOwner();
+    }
 }

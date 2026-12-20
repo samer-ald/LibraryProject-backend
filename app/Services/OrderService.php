@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\DTOs\CreateOrderDTO;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Book;
 use App\Models\Order;
 use App\Models\User;
@@ -88,6 +89,15 @@ class OrderService
 
             $this->orders->updateStatus($order, $target);
         });
+
+        return $this->find($orderId);
+    }
+
+    public function changePayment(int $orderId, PaymentStatus $target): Order
+    {
+        $order = $this->find($orderId);
+
+        $this->orders->updatePaymentStatus($order, $target);
 
         return $this->find($orderId);
     }

@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Requests\UpdateOrderStatusRequest;
+use App\Http\Requests\UpdatePaymentRequest;
 use App\Http\Resources\OrderResource;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
@@ -51,5 +52,14 @@ class OrderController extends Controller
         Gate::authorize('updateStatus', [$order, $target]);
 
         return new OrderResource($this->orderService->changeStatus($order->id, $target));
+    }
+
+    public function updatePayment(UpdatePaymentRequest $request, int $id): OrderResource
+    {
+        $order = $this->orderService->find($id);
+
+        Gate::authorize('updatePayment', $order);
+
+        return new OrderResource($this->orderService->changePayment($order->id, $request->target()));
     }
 }
