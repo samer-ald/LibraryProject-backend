@@ -92,4 +92,10 @@ class BookTest extends TestCase
         $this->postJson('/api/books', $this->payload(['description' => null]))
             ->assertCreated();
     }
+    public function test_guest_cannot_list_or_view_books(): void
+    {
+        $this->app['auth']->forgetGuards();
+
+        $this->getJson('/api/books')->assertUnauthorized();
+    }
 }

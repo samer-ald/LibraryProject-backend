@@ -7,6 +7,7 @@ use App\Http\Requests\StoreBookRequest;
 use App\Http\Resources\BookResource;
 use App\Models\Book;
 use Illuminate\Http\JsonResponse;
+use App\Http\Requests\IndexBookRequest;
 
 class BookController extends Controller
 {
@@ -17,5 +18,34 @@ class BookController extends Controller
         return (new BookResource($book))
             ->response()
             ->setStatusCode(201);
+    }
+
+    public function index(IndexBookRequest $request)
+    {
+        $query = Book::with('category')->latest('id');
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->validated('category_id'));
+        }
+
+        if ($request->filled('search')) {
+            // escape LIKE wildcards so the user cannot inject % or _
+            $term = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $request->validated('search'));
+            $like = '%' . $term . '%';
+
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw("books.title LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereHas('category', function ($c) use ($like) {
+                        $c->whereRaw("categories.name LIKE ? ESCAPE '!'", [$like]);
+                    });
+            });
+        }
+
+        return BookResource::collection($query->paginate(10));
+    }
+
+    public function show(Book $book): BookResource
+    {
+        return new BookResource($book->load('category'));
     }
 }
