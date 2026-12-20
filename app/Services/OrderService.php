@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\CreateOrderDTO;
+use App\Enums\OrderStatus;
 use App\Models\Book;
 use App\Models\Order;
 use App\Models\User;
@@ -66,5 +67,62 @@ class OrderService
         });
 
         return $this->find($orderId);
+    }
+
+    public function changeStatus(int $orderId, OrderStatus $target): Order
+    {
+        DB::transaction(function () use ($orderId, $target): void {
+            $order = $this->orders->findForUpdate($orderId) ?? throw new ModelNotFoundException();
+
+            if (! $order->status->canTransitionTo($target)) {
+                throw ValidationException::withMessages([
+                    'status' => __('orders.invalid_transition'),
+                ]);
+            }
+
+            match ($target) {
+                OrderStatus::Sent => $this->decreaseStock($order),
+                OrderStatus::Returned => $this->restoreStock($order),
+                default => null,
+            };
+
+            $this->orders->updateStatus($order, $target);
+        });
+
+        return $this->find($orderId);
+    }
+
+    private function decreaseStock(Order $order): void
+    {
+        $items = $order->items()->get();
+
+        // lock books in a fixed order (by id) to avoid deadlocks between concurrent orders
+        $books = Book::query()
+            ->whereIn('id', $items->pluck('book_id'))
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+
+        foreach ($items as $item) {
+            $book = $books->get($item->book_id);
+
+            if ($book->quantity < $item->quantity) {
+                throw ValidationException::withMessages([
+                    'status' => __('orders.insufficient_stock', ['title' => $book->title]),
+                ]);
+            }
+        }
+
+        foreach ($items as $item) {
+            $books->get($item->book_id)->decrement('quantity', $item->quantity);
+        }
+    }
+
+    private function restoreStock(Order $order): void
+    {
+        foreach ($order->items()->get() as $item) {
+            Book::query()->whereKey($item->book_id)->increment('quantity', $item->quantity);
+        }
     }
 }

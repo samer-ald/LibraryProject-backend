@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreOrderRequest;
+use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
@@ -40,5 +41,15 @@ class OrderController extends Controller
         Gate::authorize('view', $order);
 
         return new OrderResource($order);
+    }
+
+    public function updateStatus(UpdateOrderStatusRequest $request, int $id): OrderResource
+    {
+        $order = $this->orderService->find($id);
+        $target = $request->target();
+
+        Gate::authorize('updateStatus', [$order, $target]);
+
+        return new OrderResource($this->orderService->changeStatus($order->id, $target));
     }
 }
