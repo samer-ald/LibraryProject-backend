@@ -44,4 +44,18 @@ class LocalizedMessagesTest extends TestCase
             ->assertForbidden()
             ->assertJsonPath('message', 'You are not allowed to do this action.');
     }
+    public function test_validation_errors_are_arabic(): void
+    {
+        $this->postJson('/api/register', [], ['Accept-Language' => 'ar'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.name.0', 'حقل الاسم مطلوب.')
+            ->assertJsonPath('errors.phone.0', 'حقل رقم الهاتف مطلوب.');
+    }
+
+    public function test_validation_errors_are_english_when_requested(): void
+    {
+        $this->postJson('/api/register', [], ['Accept-Language' => 'en'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.name.0', 'The name field is required.');
+    }
 }
