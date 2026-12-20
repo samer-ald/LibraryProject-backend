@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\CreateOrderDTO;
+use App\Events\OrderPlaced;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Book;
@@ -66,6 +67,8 @@ class OrderService
 
             return $order->id;
         });
+
+        OrderPlaced::dispatch($orderId);
 
         return $this->find($orderId);
     }
