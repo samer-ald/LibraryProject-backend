@@ -70,7 +70,7 @@ class AuthTest extends TestCase
     {
         $this->postJson('/api/login', ['phone' => '0999999999', 'password' => 'whatever'])
             ->assertUnauthorized()
-            ->assertJsonPath('message', 'Invalid phone or password');
+            ->assertJsonPath('message', 'Invalid phone or password.');
     }
 
     public function test_logout_revokes_the_current_token(): void

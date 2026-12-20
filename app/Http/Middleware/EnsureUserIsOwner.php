@@ -10,7 +10,7 @@ class EnsureUserIsOwner
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->isOwner(), 403, 'Forbidden');
+        abort_unless($request->user()?->isOwner(), 403, __('messages.forbidden'));
 
         return $next($request);
     }
