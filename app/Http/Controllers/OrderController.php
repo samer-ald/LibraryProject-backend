@@ -8,13 +8,21 @@ use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class OrderController extends Controller
 {
     public function __construct(
         private readonly OrderService $orderService,
     ) {}
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        return OrderResource::collection($this->orderService->listFor($request->user()));
+    }
 
     public function store(StoreOrderRequest $request): JsonResponse
     {
@@ -23,5 +31,14 @@ class OrderController extends Controller
         return (new OrderResource($order))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
+    }
+
+    public function show(int $id): OrderResource
+    {
+        $order = $this->orderService->find($id);
+
+        Gate::authorize('view', $order);
+
+        return new OrderResource($order);
     }
 }

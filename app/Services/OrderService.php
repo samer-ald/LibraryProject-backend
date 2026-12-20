@@ -7,7 +7,9 @@ namespace App\Services;
 use App\DTOs\CreateOrderDTO;
 use App\Models\Book;
 use App\Models\Order;
+use App\Models\User;
 use App\Repositories\Contracts\OrderRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +19,13 @@ class OrderService
     public function __construct(
         private readonly OrderRepositoryInterface $orders,
     ) {}
+
+    public function listFor(User $user): LengthAwarePaginator
+    {
+        return $user->isOwner()
+            ? $this->orders->paginateAll()
+            : $this->orders->paginateForUser($user->id);
+    }
 
     public function find(int $id): Order
     {
