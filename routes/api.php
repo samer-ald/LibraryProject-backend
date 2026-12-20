@@ -14,6 +14,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
-require __DIR__.'/orders.php';
-require __DIR__.'/notifications.php';
-require __DIR__.'/reports.php';
+require __DIR__ . '/orders.php';
+require __DIR__ . '/notifications.php';
+require __DIR__ . '/reports.php';
+require __DIR__ . '/catalog.php';
