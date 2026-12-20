@@ -9,3 +9,4 @@ Route::get('/user', function (Request $request) {
 
 require __DIR__.'/orders.php';
 require __DIR__.'/notifications.php';
+require __DIR__.'/reports.php';
