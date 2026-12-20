@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Models\Order;
 
 #[Fillable(['name', 'phone', 'password', 'address'])]
 #[Hidden(['password', 'remember_token'])]
@@ -28,5 +29,19 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function favorites()
+    {
+        return $this->belongsToMany(Book::class, 'favorites');
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->role === 'owner';
     }
 }
