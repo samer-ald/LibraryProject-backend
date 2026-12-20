@@ -7,6 +7,8 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Hash;
+use App\Http\Requests\LoginRequest;
 
 class AuthController extends Controller
 {
@@ -18,5 +20,19 @@ class AuthController extends Controller
             'user' => new UserResource($user),
             'token' => $user->createToken('mobile')->plainTextToken,
         ], 201);
+    }
+
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $user = User::where('phone', $request->validated('phone'))->first();
+
+        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
+            return response()->json(['message' => 'Invalid phone or password'], 401);
+        }
+
+        return response()->json([
+            'user' => new UserResource($user),
+            'token' => $user->createToken('mobile')->plainTextToken,
+        ]);
     }
 }
