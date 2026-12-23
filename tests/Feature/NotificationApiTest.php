@@ -28,7 +28,7 @@ class NotificationApiTest extends TestCase
 
         Sanctum::actingAs($owner);
 
-        $this->getJson('/api/notifications')
+        $this->getJson('/api/notifications', ['Accept-Language' => 'en'])
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.type', 'new_order')
