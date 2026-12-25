@@ -119,4 +119,14 @@ class BookListTest extends TestCase
     {
         $this->getJson('/api/books/9999')->assertNotFound();
     }
+
+    public function test_searches_by_author(): void
+    {
+        Book::factory()->create(['title' => 'A', 'author' => 'Carl Sagan']);
+        Book::factory()->create(['title' => 'B', 'author' => 'Someone Else']);
+
+        $this->getJson('/api/books?search=sagan')
+            ->assertOk()
+            ->assertJsonCount(1, 'data');
+    }
 }

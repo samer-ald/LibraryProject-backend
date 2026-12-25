@@ -8,13 +8,22 @@ return [
     'unique' => 'قيمة :attribute مستخدمة مسبقاً.',
     'exists' => 'القيمة المحددة في :attribute غير موجودة.',
     'regex' => 'صيغة حقل :attribute غير صحيحة.',
+    'not_regex' => 'صيغة حقل :attribute غير صحيحة.',
+    'array' => 'حقل :attribute يجب أن يكون قائمة.',
+    'distinct' => 'حقل :attribute يحتوي على قيمة مكررة.',
+    'enum' => 'القيمة المحددة في :attribute غير صالحة.',
+    'date_format' => 'حقل :attribute لا يطابق الصيغة :format.',
+    'after' => 'يجب أن يكون :attribute تاريخاً بعد :date.',
+    'after_or_equal' => 'يجب أن يكون :attribute تاريخاً بعد :date أو مساوياً له.',
     'min' => [
         'numeric' => 'يجب ألا تقل قيمة :attribute عن :min.',
         'string' => 'يجب ألا يقل طول :attribute عن :min أحرف.',
+        'array' => 'يجب أن يحتوي :attribute على :min عناصر على الأقل.',
     ],
     'max' => [
         'numeric' => 'يجب ألا تزيد قيمة :attribute عن :max.',
         'string' => 'يجب ألا يزيد طول :attribute عن :max حرفاً.',
+        'array' => 'يجب ألا يحتوي :attribute على أكثر من :max عنصراً.',
     ],
 
     'attributes' => [
@@ -28,5 +37,15 @@ return [
         'description' => 'الوصف',
         'category_id' => 'التصنيف',
         'search' => 'كلمة البحث',
+        'location' => 'الموقع',
+        'payment_info' => 'معلومات الدفع',
+        'items' => 'الكتب',
+        'items.*.book_id' => 'الكتاب',
+        'items.*.quantity' => 'الكمية',
+        'items.*.return_date' => 'تاريخ الإرجاع',
+        'status' => 'الحالة',
+        'payment_status' => 'حالة الدفع',
+        'from' => 'تاريخ البداية',
+        'to' => 'تاريخ النهاية',
     ],
 ];

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use App\Models\Book;
 
 class BookTest extends TestCase
 {
@@ -97,5 +98,25 @@ class BookTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         $this->getJson('/api/books')->assertUnauthorized();
+    }
+
+    public function test_owner_can_update_a_book(): void
+    {
+        $book = Book::factory()->create(['quantity' => 1]);
+        Sanctum::actingAs($this->owner());
+
+        $this->patchJson('/api/books/' . $book->id, ['quantity' => 9])
+            ->assertOk()
+            ->assertJsonPath('data.quantity', 9);
+
+        $this->assertSame(9, $book->fresh()->quantity);
+    }
+
+    public function test_borrower_cannot_update_a_book(): void
+    {
+        $book = Book::factory()->create();
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->patchJson('/api/books/' . $book->id, ['quantity' => 9])->assertForbidden();
     }
 }

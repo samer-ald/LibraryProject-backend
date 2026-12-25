@@ -8,6 +8,7 @@ use App\Http\Resources\BookResource;
 use App\Models\Book;
 use Illuminate\Http\JsonResponse;
 use App\Http\Requests\IndexBookRequest;
+use App\Http\Requests\UpdateBookRequest;
 
 class BookController extends Controller
 {
@@ -29,12 +30,12 @@ class BookController extends Controller
         }
 
         if ($request->filled('search')) {
-            // escape LIKE wildcards so the user cannot inject % or _
             $term = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $request->validated('search'));
             $like = '%' . $term . '%';
 
             $query->where(function ($q) use ($like) {
                 $q->whereRaw("books.title LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereRaw("books.author LIKE ? ESCAPE '!'", [$like])
                     ->orWhereHas('category', function ($c) use ($like) {
                         $c->whereRaw("categories.name LIKE ? ESCAPE '!'", [$like]);
                     });
@@ -46,6 +47,13 @@ class BookController extends Controller
 
     public function show(Book $book): BookResource
     {
+        return new BookResource($book->load('category'));
+    }
+
+    public function update(UpdateBookRequest $request, Book $book): BookResource
+    {
+        $book->update($request->validated());
+
         return new BookResource($book->load('category'));
     }
 }

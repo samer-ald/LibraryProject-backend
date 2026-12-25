@@ -14,4 +14,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/favorites', [FavoriteController::class, 'index']);
     Route::post('/favorites/{book}', [FavoriteController::class, 'store']);
     Route::delete('/favorites/{book}', [FavoriteController::class, 'destroy']);
+    Route::match(['put', 'patch'], '/books/{book}', [BookController::class, 'update'])->middleware('owner');
 });

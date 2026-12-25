@@ -14,7 +14,7 @@ class BookResource extends JsonResource
             'title' => $this->title,
             'author' => $this->author,
             'quantity' => $this->quantity,
-            'price' => $this->price,
+            'price' => (float) $this->price,
             'description' => $this->description,
             'category' => new CategoryResource($this->whenLoaded('category')),
         ];
