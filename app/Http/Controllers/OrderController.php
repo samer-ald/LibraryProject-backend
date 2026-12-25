@@ -14,6 +14,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use App\Enums\OrderStatus;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
@@ -23,7 +25,13 @@ class OrderController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        return OrderResource::collection($this->orderService->listFor($request->user()));
+        $request->validate([
+            'status' => ['nullable', Rule::enum(OrderStatus::class)],
+        ]);
+
+        $status = $request->filled('status') ? OrderStatus::from($request->query('status')) : null;
+
+        return OrderResource::collection($this->orderService->listFor($request->user(), $status));
     }
 
     public function store(StoreOrderRequest $request): JsonResponse

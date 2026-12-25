@@ -23,11 +23,11 @@ class OrderService
         private readonly OrderRepositoryInterface $orders,
     ) {}
 
-    public function listFor(User $user): LengthAwarePaginator
+    public function listFor(User $user, ?OrderStatus $status = null): LengthAwarePaginator
     {
         return $user->isOwner()
-            ? $this->orders->paginateAll()
-            : $this->orders->paginateForUser($user->id);
+            ? $this->orders->paginateAll(15, $status)
+            : $this->orders->paginateForUser($user->id, 15, $status);
     }
 
     public function find(int $id): Order

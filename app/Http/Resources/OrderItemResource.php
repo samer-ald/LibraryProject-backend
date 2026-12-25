@@ -13,13 +13,13 @@ class OrderItemResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'book' => $this->whenLoaded('book', fn () => [
+            'book' => $this->whenLoaded('book', fn() => [
                 'id' => $this->book->id,
                 'title' => $this->book->title,
                 'author' => $this->book->author,
             ]),
             'quantity' => $this->quantity,
-            'price' => $this->price,
+            'price' => (float) $this->price,
             'return_date' => $this->return_date->toDateString(),
         ];
     }

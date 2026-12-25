@@ -38,18 +38,20 @@ class OrderRepository implements OrderRepositoryInterface
         return Order::query()->lockForUpdate()->find($id);
     }
 
-    public function paginateForUser(int $userId, int $perPage = 15): LengthAwarePaginator
+    public function paginateForUser(int $userId, int $perPage = 15, ?OrderStatus $status = null): LengthAwarePaginator
     {
         return Order::query()
             ->where('user_id', $userId)
+            ->when($status, fn($query) => $query->where('status', $status->value))
             ->with('items.book')
             ->latest('id')
             ->paginate($perPage);
     }
 
-    public function paginateAll(int $perPage = 15): LengthAwarePaginator
+    public function paginateAll(int $perPage = 15, ?OrderStatus $status = null): LengthAwarePaginator
     {
         return Order::query()
+            ->when($status, fn($query) => $query->where('status', $status->value))
             ->with(['user', 'items.book'])
             ->latest('id')
             ->paginate($perPage);
