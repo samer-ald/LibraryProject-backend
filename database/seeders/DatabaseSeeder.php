@@ -22,12 +22,14 @@ class DatabaseSeeder extends Seeder
         $owner->name = 'Library Owner';
         $owner->password = 'owner123';
         $owner->role = 'owner';
+        $owner->phone_verified_at = now();
         $owner->save();
 
         $borrower = User::firstOrNew(['phone' => '0900000002']);
         $borrower->name = 'Test Borrower';
         $borrower->password = 'borrower123';
         $borrower->role = 'borrower';
+        $borrower->phone_verified_at = now();
         $borrower->save();
     }
 

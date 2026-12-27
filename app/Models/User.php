@@ -28,6 +28,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'phone_verified_at' => 'datetime',
         ];
     }
     public function orders()
@@ -56,5 +57,15 @@ class User extends Authenticatable
     public function clearFcmToken(): void
     {
         $this->forceFill(['fcm_token' => null])->save();
+    }
+
+    public function hasVerifiedPhone(): bool
+    {
+        return $this->phone_verified_at !== null;
+    }
+
+    public function markPhoneAsVerified(): void
+    {
+        $this->forceFill(['phone_verified_at' => now()])->save();
     }
 }

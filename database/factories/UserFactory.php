@@ -30,6 +30,11 @@ class UserFactory extends Factory
             'address' => fake()->address(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'phone_verified_at' => now(),
         ];
+    }
+    public function unverified(): static
+    {
+        return $this->state(['phone_verified_at' => null]);
     }
 }
