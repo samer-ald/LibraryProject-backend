@@ -17,6 +17,7 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'regex:/^09\d{8}$/', 'unique:users,phone'],
             'password' => ['required', 'string', 'min:6'],
+            'fcm_token' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

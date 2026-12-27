@@ -15,7 +15,11 @@ class AuthController extends Controller
 {
     public function register(RegisterRequest $request): JsonResponse
     {
-        $user = User::create($request->validated())->refresh();
+        $user = User::create($request->safe()->except('fcm_token'))->refresh();
+
+        if ($request->filled('fcm_token')) {
+            $user->claimFcmToken($request->validated('fcm_token'));
+        }
 
         return response()->json([
             'user' => new UserResource($user),
@@ -30,7 +34,9 @@ class AuthController extends Controller
         if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
             return response()->json(['message' => __('messages.invalid_credentials')], 401);
         }
-
+        if ($request->filled('fcm_token')) {
+            $user->claimFcmToken($request->validated('fcm_token'));
+        }
         return response()->json([
             'user' => new UserResource($user),
             'token' => $user->createToken('mobile')->plainTextToken,
@@ -40,7 +46,7 @@ class AuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
-
+        $request->user()->clearFcmToken();
         return response()->json(['message' => __('messages.logged_out')]);
     }
 }

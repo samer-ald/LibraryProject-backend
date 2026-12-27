@@ -13,7 +13,7 @@ use Laravel\Sanctum\HasApiTokens;
 use App\Models\Order;
 
 #[Fillable(['name', 'phone', 'password', 'address'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'fcm_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -43,5 +43,18 @@ class User extends Authenticatable
     public function isOwner(): bool
     {
         return $this->role === 'owner';
+    }
+
+    public function claimFcmToken(string $token): void
+    {
+        // a device token belongs to one account: remove it from anyone else
+        static::where('fcm_token', $token)->where('id', '!=', $this->id)->update(['fcm_token' => null]);
+
+        $this->forceFill(['fcm_token' => $token])->save();
+    }
+
+    public function clearFcmToken(): void
+    {
+        $this->forceFill(['fcm_token' => null])->save();
     }
 }

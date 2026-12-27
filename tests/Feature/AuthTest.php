@@ -87,4 +87,44 @@ class AuthTest extends TestCase
     {
         $this->postJson('/api/logout')->assertUnauthorized();
     }
+
+    public function test_login_saves_the_fcm_token(): void
+    {
+        $user = User::factory()->create(['phone' => '0912345678', 'password' => 'secret123']);
+
+        $this->postJson('/api/login', ['phone' => '0912345678', 'password' => 'secret123', 'fcm_token' => 'device-token-1'])
+            ->assertOk()
+            ->assertJsonMissingPath('user.fcm_token');
+
+        $this->assertSame('device-token-1', $user->fresh()->fcm_token);
+    }
+
+    public function test_register_saves_the_fcm_token(): void
+    {
+        $this->postJson('/api/register', $this->payload + ['fcm_token' => 'device-token-2'])->assertCreated();
+
+        $this->assertDatabaseHas('users', ['phone' => '0912345678', 'fcm_token' => 'device-token-2']);
+    }
+
+    public function test_a_device_token_moves_to_the_latest_account_that_logs_in(): void
+    {
+        $first = User::factory()->create(['phone' => '0911111112', 'password' => 'secret123']);
+        $second = User::factory()->create(['phone' => '0911111113', 'password' => 'secret123']);
+
+        $this->postJson('/api/login', ['phone' => '0911111112', 'password' => 'secret123', 'fcm_token' => 'shared-device']);
+        $this->postJson('/api/login', ['phone' => '0911111113', 'password' => 'secret123', 'fcm_token' => 'shared-device']);
+
+        $this->assertNull($first->fresh()->fcm_token);
+        $this->assertSame('shared-device', $second->fresh()->fcm_token);
+    }
+
+    public function test_logout_clears_the_fcm_token(): void
+    {
+        $user = User::factory()->create(['phone' => '0912345678', 'password' => 'secret123']);
+        $token = $this->postJson('/api/login', ['phone' => '0912345678', 'password' => 'secret123', 'fcm_token' => 'device-token-3'])->json('token');
+
+        $this->withToken($token)->postJson('/api/logout')->assertOk();
+
+        $this->assertNull($user->fresh()->fcm_token);
+    }
 }
