@@ -107,16 +107,16 @@ class OtpServiceTest extends TestCase
         $this->assertTrue($this->otp->verify('0912345678', $second));
     }
 
-    public function test_resend_is_blocked_for_the_first_minute(): void
+    public function test_a_phone_can_get_one_code_per_minute(): void
     {
-        $this->assertTrue($this->otp->canResend('0912345678'));
-
-        $this->otp->send('0912345678');
-        $this->assertFalse($this->otp->canResend('0912345678'));
+        $this->assertTrue($this->otp->allowedToSend('0912345678'));
+        $this->assertFalse($this->otp->allowedToSend('0912345678'));
 
         $this->travel(61)->seconds();
-        $this->assertTrue($this->otp->canResend('0912345678'));
+
+        $this->assertTrue($this->otp->allowedToSend('0912345678'));
     }
+
     public function test_driver_config_defaults_to_log(): void
     {
         $this->assertSame('log', config('otp.driver'));

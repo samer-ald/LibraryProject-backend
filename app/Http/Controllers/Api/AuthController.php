@@ -7,24 +7,28 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly OtpService $otp) {}
     public function register(RegisterRequest $request): JsonResponse
     {
-        $user = User::create($request->safe()->except('fcm_token'))->refresh();
+        $user = User::create($request->validated())->refresh();
 
-        if ($request->filled('fcm_token')) {
-            $user->claimFcmToken($request->validated('fcm_token'));
-        }
+        // starts the one-code-per-minute window for this phone
+        $this->otp->allowedToSend($user->phone);
+
+        $code = $this->otp->send($user->phone);
 
         return response()->json([
+            'message' => __('messages.registered_verify'),
             'user' => new UserResource($user),
-            'token' => $user->createToken('mobile')->plainTextToken,
-        ], 201);
+            'requires_verification' => true,
+        ] + $this->otp->debugPayload($code), 201);
     }
 
     public function login(LoginRequest $request): JsonResponse
@@ -34,9 +38,20 @@ class AuthController extends Controller
         if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
             return response()->json(['message' => __('messages.invalid_credentials')], 401);
         }
+
+        if (! $user->hasVerifiedPhone()) {
+            $code = $this->otp->allowedToSend($user->phone) ? $this->otp->send($user->phone) : null;
+
+            return response()->json([
+                'message' => __('messages.phone_not_verified'),
+                'requires_verification' => true,
+            ] + $this->otp->debugPayload($code), 403);
+        }
+
         if ($request->filled('fcm_token')) {
             $user->claimFcmToken($request->validated('fcm_token'));
         }
+
         return response()->json([
             'user' => new UserResource($user),
             'token' => $user->createToken('mobile')->plainTextToken,
@@ -47,6 +62,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
         $request->user()->clearFcmToken();
+
         return response()->json(['message' => __('messages.logged_out')]);
     }
 }

@@ -15,6 +15,7 @@ return [
     'date_format' => 'حقل :attribute لا يطابق الصيغة :format.',
     'after' => 'يجب أن يكون :attribute تاريخاً بعد :date.',
     'after_or_equal' => 'يجب أن يكون :attribute تاريخاً بعد :date أو مساوياً له.',
+    'digits' => 'يجب أن يتكون حقل :attribute من :digits أرقام.',
     'min' => [
         'numeric' => 'يجب ألا تقل قيمة :attribute عن :min.',
         'string' => 'يجب ألا يقل طول :attribute عن :min أحرف.',
@@ -48,5 +49,6 @@ return [
         'from' => 'تاريخ البداية',
         'to' => 'تاريخ النهاية',
         'fcm_token' => 'رمز الجهاز',
+        'code' => 'رمز التحقق',
     ],
 ];
