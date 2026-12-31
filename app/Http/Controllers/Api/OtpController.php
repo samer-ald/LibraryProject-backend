@@ -29,6 +29,7 @@ class OtpController extends Controller
         if ($request->filled('fcm_token')) {
             $user->claimFcmToken($request->validated('fcm_token'));
         }
+        $user->updateLocale(app()->getLocale());
 
         return response()->json([
             'user' => new UserResource($user->fresh()),

@@ -51,7 +51,7 @@ class AuthController extends Controller
         if ($request->filled('fcm_token')) {
             $user->claimFcmToken($request->validated('fcm_token'));
         }
-
+        $user->updateLocale(app()->getLocale());
         return response()->json([
             'user' => new UserResource($user),
             'token' => $user->createToken('mobile')->plainTextToken,

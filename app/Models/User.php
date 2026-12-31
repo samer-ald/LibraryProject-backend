@@ -11,10 +11,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use App\Models\Order;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 
 #[Fillable(['name', 'phone', 'password', 'address'])]
 #[Hidden(['password', 'remember_token', 'fcm_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -67,5 +68,14 @@ class User extends Authenticatable
     public function markPhoneAsVerified(): void
     {
         $this->forceFill(['phone_verified_at' => now()])->save();
+    }
+    public function preferredLocale(): string
+    {
+        return $this->locale ?? 'ar';
+    }
+
+    public function updateLocale(string $locale): void
+    {
+        $this->forceFill(['locale' => $locale])->save();
     }
 }

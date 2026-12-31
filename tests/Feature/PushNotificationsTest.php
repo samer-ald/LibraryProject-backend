@@ -57,7 +57,7 @@ class PushNotificationsTest extends TestCase
 
     public function test_owner_with_a_device_token_gets_a_push_for_a_new_order(): void
     {
-        User::factory()->create(['role' => 'owner', 'fcm_token' => 'owner-device']);
+        User::factory()->create(['role' => 'owner', 'fcm_token' => 'owner-device', 'locale' => 'en']);
         $borrower = User::factory()->create(['role' => 'borrower', 'name' => 'Sara']);
 
         $this->placeOrder($borrower);
@@ -128,5 +128,25 @@ class PushNotificationsTest extends TestCase
         app(\App\Notifications\Channels\FcmChannel::class)->send($owner, $notification);
 
         $this->assertCount(0, $this->push->sent);
+    }
+    public function test_push_uses_the_users_stored_language(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner', 'fcm_token' => 'owner-device', 'locale' => 'en']);
+        $other = User::factory()->create(['role' => 'owner', 'fcm_token' => 'other-device', 'locale' => 'ar']);
+
+        $owner->notify(new NewOrderNotification(7, 'Sara'));
+        $other->notify(new NewOrderNotification(7, 'Sara'));
+
+        $this->assertSame('New order', $this->push->sent[0]['title']);
+        $this->assertSame('طلب جديد', $this->push->sent[1]['title']);
+    }
+
+    public function test_missing_stored_language_falls_back_to_arabic(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner', 'fcm_token' => 'owner-device']);
+
+        $owner->notify(new NewOrderNotification(7, 'Sara'));
+
+        $this->assertSame('طلب جديد', $this->push->sent[0]['title']);
     }
 }

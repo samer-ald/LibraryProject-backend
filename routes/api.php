@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\OtpController;
+use App\Http\Controllers\Api\LocaleController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -15,6 +16,7 @@ Route::post('/otp/verify', [OtpController::class, 'verify'])->middleware('thrott
 Route::post('/otp/resend', [OtpController::class, 'resend'])->middleware('throttle:10,1');
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::put('/locale', [LocaleController::class, 'update']);
 });
 
 require __DIR__ . '/orders.php';

@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'role' => $this->role,
             'address' => $this->address,
+            'locale' => $this->locale,
         ];
     }
 }

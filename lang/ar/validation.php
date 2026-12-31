@@ -16,6 +16,7 @@ return [
     'after' => 'يجب أن يكون :attribute تاريخاً بعد :date.',
     'after_or_equal' => 'يجب أن يكون :attribute تاريخاً بعد :date أو مساوياً له.',
     'digits' => 'يجب أن يتكون حقل :attribute من :digits أرقام.',
+    'in' => 'القيمة المحددة في :attribute غير صالحة.',
     'min' => [
         'numeric' => 'يجب ألا تقل قيمة :attribute عن :min.',
         'string' => 'يجب ألا يقل طول :attribute عن :min أحرف.',
@@ -50,5 +51,6 @@ return [
         'to' => 'تاريخ النهاية',
         'fcm_token' => 'رمز الجهاز',
         'code' => 'رمز التحقق',
+        'locale' => 'اللغة',
     ],
 ];
