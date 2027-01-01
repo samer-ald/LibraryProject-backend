@@ -96,6 +96,12 @@ php artisan queue:work       (إشعار الطلب الجديد)
 php artisan schedule:work    (تذكير الإرجاع، الساعة 09:00)
 ```
 
-حسابات تجريبية: المالك `0900000001` / `owner123`، المستعير `0900000002` / `borrower123`.
-
+حسابات تجريبية:
+المالك `0900000001` / `owner123` owner
+المستعير `0900000002` / `borrower123` Test Borrower (عنده 3 طلبات ومفضلة وتذكير)
+Sara Ahmad `0900000003` / `borrower123` Borrower
+Omar Khaled `0900000004` / `borrower123` borrower (عنده كتاب متأخر)
+Lina Hassan `0900000005` / `borrower123` borrower
+`0900000099` / `unverified123` غير مؤكَّد: login بيرجع 403 ثم otp/verify
+.
 إعدادات `.env` المهمة: `OTP_DEBUG` (false بالتسليم)، `SMS_DRIVER=log`، `PUSH_DRIVER=log|fcm`، `FIREBASE_CREDENTIALS` (مسار ملف Firebase JSON، ولا يُرفع على GitHub).
